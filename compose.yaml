@@ -1,15 +1,6 @@
-# Exercices 4, 5 et 6 : l'application wordsmith complète.
-#
-#   docker compose up -d --build      puis ouvrir http://localhost:8000
-#
-# Seul "web" publie un port : "words" et "db" ne sont joignables que depuis
-# le réseau interne créé par Compose, où chaque service est accessible
-# par son nom (words -> db:5432, web -> words:8080).
-
 services:
   db:
-    build: db
-    image: wordsmith-db
+    image: ichrakmn/wordsmith:db
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "postgres"]
       interval: 2s
@@ -17,22 +8,14 @@ services:
       retries: 15
 
   words:
-    build: words
-    image: wordsmith-words
+    image: ichrakmn/wordsmith:words
     depends_on:
       db:
         condition: service_healthy
 
   web:
-    build: web
-    image: wordsmith-web
+    image: ichrakmn/wordsmith:web
     depends_on:
       - words
     ports:
-      # Exercice 6 : le port est paramétrable pour lancer plusieurs instances.
       - "${WEB_PORT:-8000}:80"
-    volumes:
-      # Exercice 5 : les fichiers HTML/CSS sont montés depuis la machine hôte ;
-      # une modification est visible immédiatement (il suffit de recharger
-      # la page), sans reconstruire ni relancer le container.
-      - ./web/static:/app/static
